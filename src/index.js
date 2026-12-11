@@ -13,6 +13,11 @@ import {save, load} from './serialization';
 import {toolbox} from './toolbox';
 import './index.css';
 
+// import * as Interp from './acorn_interpreter';
+// const Interpreter = Interp.default || Interp;
+const Interpreter = require('./acorn_interpreter');
+console.log(Interpreter);
+
 const langMenu = document.getElementById("langDropDown");
 
 const lang = ["js", "py"];
@@ -42,18 +47,18 @@ const ws = Blockly.inject(blocklyDiv, {toolbox});
 // generated code from the workspace, and evals the code.
 // In a real application, you probably shouldn't use `eval`.
 const runCode = () => {
-  const code = generator.workspaceToCode(ws);
-  codeDiv.innerText = code;
+	
+	const code = generator.workspaceToCode(ws);
+	codeDiv.innerText = code;
+	outputDiv.innerHTML = '';
 
-  outputDiv.innerHTML = '';
+	try {
+		const myInterpreter = new Interpreter(code, initApi);
+		myInterpreter.run();
+	} catch (error) {
+		console.log(error);
+	}
 
-  // Wrap `eval` in a `try/catch` so that any runtime errors are
-  // logged to the console, instead of failing quietly.
-  try {
-    eval(code);
-  } catch (error) {
-    console.log(error);
-  }
 };
 
 // Load the initial state from storage and run the code.
@@ -82,3 +87,25 @@ ws.addChangeListener((e) => {
   }
   runCode();
 });
+
+function initApi(interpreter, globalObject) {
+  // Add an API function for the alert() block.
+  var wrapper = function (text) {
+    return alert(arguments.length ? text : '');
+  };
+  interpreter.setProperty(
+    globalObject,
+    'alert',
+    interpreter.createNativeFunction(wrapper),
+  );
+
+  // Add an API function for the prompt() block.
+  wrapper = function (text) {
+    return prompt(text);
+  };
+  interpreter.setProperty(
+    globalObject,
+    'prompt',
+    interpreter.createNativeFunction(wrapper),
+  );
+}

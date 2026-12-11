@@ -324,6 +324,10 @@ export const toolbox = {
       name: 'Text',
       categorystyle: 'text_category',
       contents: [
+		{
+          kind: 'block',
+          type: 'text_print',
+        },
         {
           kind: 'block',
           type: 'text',
